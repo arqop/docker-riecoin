@@ -1,10 +1,34 @@
+secrets:
+  riecoin_rpc_user:
+    environment: RIECOIN_RPC_USER
+  riecoin_rpc_password:
+    environment: RIECOIN_RPC_PASSWORD
+
 services:
   riecoin:
-    image: ghcr.io/arqop/riecoin:v2606
+    image: ghcr.io/arqop/riecoin:v2606-arqop1
     restart: unless-stopped
     user: "10001:10001"
+    environment:
+      RPC_DAEMON: /usr/local/bin/riecoind
+      RPC_CONF_FILE: /home/riecoin/.riecoin/riecoin.conf
+    secrets:
+      - source: riecoin_rpc_user
+        target: rpc_user
+      - source: riecoin_rpc_password
+        target: rpc_password
     ports:
       - "28333:28333"
     volumes:
       - ./riecoin-data:/home/riecoin/.riecoin
-      - ./riecoin.conf:/home/riecoin/.riecoin/riecoin.conf:ro
+      - ./riecoin.conf:/home/riecoin/.riecoin/riecoin.conf:rw
+    networks:
+      riecoin_rpc_backend:
+        ipv4_address: 10.240.21.2
+
+networks:
+  riecoin_rpc_backend:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: "10.240.21.0/24"

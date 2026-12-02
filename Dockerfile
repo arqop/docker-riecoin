@@ -11,9 +11,10 @@ COPY --from=fetch /tmp/bin/riecoin-cli /usr/local/bin/riecoin-cli
 COPY licenses/upstream-COPYING /usr/share/doc/riecoin/upstream-COPYING
 ENV HOME=/home/riecoin
 WORKDIR /home/riecoin
+COPY --chmod=755 docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 USER 10001:10001
 VOLUME ["/home/riecoin/.riecoin"]
 EXPOSE 28333
 HEALTHCHECK --interval=5m --timeout=10s --start-period=2m --retries=3 CMD riecoin-cli -datadir=/home/riecoin/.riecoin getblockcount >/dev/null || exit 1
-ENTRYPOINT ["riecoind"]
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
 CMD ["-datadir=/home/riecoin/.riecoin", "-conf=/home/riecoin/.riecoin/riecoin.conf", "-printtoconsole"]
