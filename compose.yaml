@@ -21,7 +21,6 @@ services:
       - "28333:28333"
     volumes:
       - ./riecoin-data:/home/riecoin/.riecoin
-      - ./riecoin.conf:/home/riecoin/.riecoin/riecoin.conf:rw
     networks:
       riecoin_rpc_backend:
         ipv4_address: 10.240.21.2
